@@ -11,6 +11,19 @@ export const metadata: Metadata = {
   alternates: { canonical: "/obchodni-podminky" },
 };
 
+const blockParagraph =
+  "ml-10 text-sm leading-relaxed text-[var(--color-text-dim)] md:text-base";
+
+function BulletList({ items }: { items: string[] }) {
+  return (
+    <ul className="ml-10 flex list-disc flex-col gap-2 pl-2 text-sm leading-relaxed text-[var(--color-text-dim)] marker:text-[var(--color-ice-deep)] md:text-base">
+      {items.map((item, i) => (
+        <li key={i}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
 export default function ObchodniPodminkyPage() {
   return (
     <>
@@ -45,15 +58,34 @@ export default function ObchodniPodminkyPage() {
                         <span className="shrink-0 font-mono text-xs text-[var(--color-ice-deep)] md:text-sm">
                           {clause.id}
                         </span>
-                        <span>{clause.text}</span>
+                        {clause.title ? (
+                          <span className="font-semibold text-[var(--color-text-primary)]">
+                            {clause.title}
+                          </span>
+                        ) : (
+                          <span>{clause.text}</span>
+                        )}
                       </p>
-                      {clause.items ? (
-                        <ul className="ml-10 flex list-disc flex-col gap-2 pl-2 text-sm leading-relaxed text-[var(--color-text-dim)] marker:text-[var(--color-ice-deep)] md:text-base">
-                          {clause.items.map((item, i) => (
-                            <li key={i}>{item}</li>
-                          ))}
-                        </ul>
+                      {clause.title && clause.text ? (
+                        <p className={blockParagraph}>{clause.text}</p>
                       ) : null}
+                      {clause.items ? <BulletList items={clause.items} /> : null}
+                      {clause.blocks?.map((block, i) =>
+                        typeof block === "string" ? (
+                          <p key={i} className={blockParagraph}>
+                            {block}
+                          </p>
+                        ) : "items" in block ? (
+                          <BulletList key={i} items={block.items} />
+                        ) : (
+                          <p
+                            key={i}
+                            className="ml-10 mt-2 text-sm font-semibold leading-relaxed text-[var(--color-text-primary)] md:text-base"
+                          >
+                            {block.heading}
+                          </p>
+                        ),
+                      )}
                     </div>
                   ))}
                 </div>
